@@ -190,6 +190,10 @@ and again on 2026-11-18 with every read the client offers, under two roles.
 - **A sale inserted in a foreign currency gets the automatic rate**, and a payment of that currency
   with a fee pays it in full — the same end state as moving an AUD invoice, reached in one insert.
   The same holds for an item-layout sale.
+- **A USD journal may move money between a USD and an AUD bank account**: both lines carry the
+  USD amount, and a fixed `FxRate` with `AutoPopulateFxRate` false reads back as sent. An AUD
+  journal reads back with a rate of 1.0 and `AutoPopulateFxRate` false. Measured 2026-11-22 by
+  `seed-write`.
 - Deleted entities include `InventoryTransfer` and `InventoryAdjustment`, which Saasu does not
   document.
 
@@ -342,9 +346,9 @@ is `harness_sweep()`: every record named `ZZ`, from that run or an earlier one t
 — safe only because of that guard.
 
 **`seed-write` is the exception: it leaves its records**, a supplier with three purchases, a
-customer with a paid sale, an item, for read-only consumers to test against. They are named `Seed`,
-so the sweep never touches them, and a second run finds the supplier's `SEED-SUPPLIER` reference
-and creates nothing.
+customer with a paid sale, an item and three manual journals, for read-only consumers to test
+against. They are named `Seed`, so the sweep never touches them. A second run finds the supplier's
+`SEED-SUPPLIER` reference and a `Seed journal` dated this month, and creates nothing.
 
 **Every run spends the file's daily quota**, including the read-only ones. Each is capped at 60
 requests by `HARNESS_REQUEST_BUDGET`, `ledger-write` at 300, `currency-write`,
