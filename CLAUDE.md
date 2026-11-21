@@ -139,6 +139,10 @@ and again on 2026-11-18 with every read the client offers, under two roles.
   (`SendEmailToContact`, `EmailMessage`, `QuickPayment`) and `ForEntityTypeId`. Empty text
   fields arrive as `""`, which the entities read as null. **An item's `LastUpdatedId` is a GUID**
   where every other record's is base64 — opaque either way. Read 2026-11-22 by a consumer.
+- **Amounts arrive as fixed decimals** — `25.0000`, a rate `1.0000000000` — so they decode as
+  floats. Re-encoded by PHP they print as `25`, which is how a consumer came to report integers.
+  Measured raw 2026-11-22 by `seed-write`. A journal line carries only `Type`, `AccountId`,
+  `TaxCode` and `Amount` — no description.
 - Every transaction date is `YYYY-MM-DDT00:00:00` with no offset; every `...Utc` timestamp has no
   offset and is UTC. **An activity's `Due` is a date** — a time sent is dropped.
 - A missing record answers 404 with no body — **except an item, which answers 400** "There was an

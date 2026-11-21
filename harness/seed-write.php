@@ -233,6 +233,12 @@ try {
         foreach ($seeded as $journal) {
             $io->values(['journal' => $describeJournal((int) $journal->id)]);
         }
+
+        // What Saasu itself writes for a whole amount, before json_decode() can tidy it: a decoder
+        // re-encoding in PHP prints 200.0 as 200, so only the raw body can say.
+        $body = (string) harness_raw($saasu, 'GET', 'Journal/' . $seeded[0]->id)->getBody();
+        preg_match_all('/"(Amount|FxRate)":\s*([-0-9.eE]+)/', $body, $wire, PREG_SET_ORDER);
+        $io->values(['raw amounts' => implode(', ', array_map(static fn (array $m): string => "{$m[1]} {$m[2]}", $wire))]);
     } else {
         foreach (['Seed Business Cheque', 'Seed Office Supplies', 'Seed Software Subscriptions'] as $needed) {
             if (!isset($named[$needed])) {

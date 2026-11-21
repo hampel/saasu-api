@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hampel\Saasu\Api\Tests;
 
 use Hampel\Saasu\Api\Config;
+use Hampel\Saasu\Api\Entity\Journal;
 use Hampel\Saasu\Api\Enum\AttachedToType;
 use Hampel\Saasu\Api\Enum\TagSelection;
 use Hampel\Saasu\Api\ErrorDetail;
@@ -86,6 +87,26 @@ final class SupportTest extends BaseTestCase
         $this->assertSame(['Advisor', 'Business'], Cast::tags(['Advisor', 'Business']));
         $this->assertSame(['Advisor', 'Business'], Cast::tags('Advisor, Business,'));
         $this->assertSame([], Cast::tags(''));
+    }
+
+    /**
+     * Saasu writes amounts as fixed decimals - `25.0000`, a rate `1.0000000000` - measured raw
+     * 2026-11-22, so json_decode() gives a float. A consumer that re-encodes in PHP prints those as
+     * `25`, which reads like an integer on the wire; this keeps the typed property a float if one
+     * ever does arrive.
+     */
+    public function testAWholeAmountArrivingAsAnIntegerIsAFloat(): void
+    {
+        $this->assertSame(200.0, Cast::float(200));
+        $this->assertSame(1.5, Cast::float(1.5));
+        $this->assertNull(Cast::float(null));
+
+        $row = json_decode('{"TransactionId": 1, "FxRate": 1, "Items": [{"Type": "Debit", "AccountId": 2, "Amount": 200}]}', true);
+        $this->assertIsArray($row);
+        $journal = Journal::fromArray($row);
+
+        $this->assertSame(1.0, $journal->fxRate);
+        $this->assertSame(200.0, $journal->items[0]->amount);
     }
 
     public function testTheEmptyStringIsAbsentText(): void
