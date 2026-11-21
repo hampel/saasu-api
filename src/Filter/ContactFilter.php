@@ -60,8 +60,8 @@ final class ContactFilter extends Filter
     }
 
     /**
-     * Contacts whose given name is this - the whole value, ignoring case, as every text filter here
-     * matches. Measured 2026-11-21: "supplier" finds "Supplier", "Supp" finds nothing.
+     * Contacts whose given name is this - the whole value, ignoring case, as the name, email and
+     * reference filters match. Measured 2026-11-21: "supplier" finds "Supplier", "Supp" finds nothing.
      */
     public function givenName(string $name): static
     {
@@ -77,8 +77,8 @@ final class ContactFilter extends Filter
     }
 
     /**
-     * The whole name of the company a contact belongs to, ignoring case. A person entered with no
-     * company is not found by their own name here.
+     * The name of the company a contact belongs to. A person entered with no company is not found
+     * by their own name here - measured 2026-11-21; how much of a company's name must match is not.
      */
     public function companyName(string $name): static
     {
