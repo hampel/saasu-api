@@ -143,6 +143,12 @@ and again on 2026-11-18 with every read the client offers, under two roles.
   The `ContactId` filter matches the whole value, ignoring case — not a prefix, not a substring —
   but **a `ContactId` is not unique**: a second contact with one already in use is accepted. A list
   row carries both custom fields, so matching them locally costs a request per hundred.
+- **Every contact text filter matches the whole value, ignoring case** — given name, family name,
+  company name, email, reference. "supplier" finds "Supplier"; "Supp" and part of an email find
+  nothing, and a person with no company is not found by company name. **Item search is the
+  opposite**: part of the text, ignoring case — "widget" finds `SEED-WIDGET`. A part-paid invoice
+  reads `PaymentStatus` U and is returned by the unpaid filter. Measured 2026-11-21 by a consumer
+  against the `seed-write` records.
 - **The email filter matches the primary address only**, ignoring case — never an additional
   email. A payment list row carries its `Reference`, and the `PurchaseOrderNumber` filter is
   honoured on sales. Measured 2026-11-18 by `subscription-sale-write`.

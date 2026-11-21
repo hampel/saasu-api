@@ -59,16 +59,27 @@ final class ContactFilter extends Filter
         return $this->withParameter('IsPartner', $partners);
     }
 
+    /**
+     * Contacts whose given name is this - the whole value, ignoring case, as every text filter here
+     * matches. Measured 2026-11-21: "supplier" finds "Supplier", "Supp" finds nothing.
+     */
     public function givenName(string $name): static
     {
         return $this->withText('GivenName', $name);
     }
 
+    /**
+     * The whole family name, ignoring case - not a prefix. Measured 2026-11-21.
+     */
     public function familyName(string $name): static
     {
         return $this->withText('FamilyName', $name);
     }
 
+    /**
+     * The whole name of the company a contact belongs to, ignoring case. A person entered with no
+     * company is not found by their own name here.
+     */
     public function companyName(string $name): static
     {
         return $this->withText('CompanyName', $name);
@@ -81,7 +92,7 @@ final class ContactFilter extends Filter
 
     /**
      * Contacts whose primary email address is this, ignoring case. An additional email address is
-     * not matched - measured 2026-11-18.
+     * not matched - measured 2026-11-18 - and neither is part of an address, measured 2026-11-21.
      */
     public function withEmail(string $email): static
     {
