@@ -237,10 +237,14 @@ final class ConnectionTest extends TestCase
     {
         $this->client->pushRaw(401, '');
 
-        $this->expectException(NotAuthenticatedException::class);
-        $this->expectExceptionMessage('carries no body');
-
-        $this->saasu()->connection()->get('Contacts');
+        try {
+            $this->saasu()->connection()->get('Contacts');
+            $this->fail('expected a NotAuthenticatedException');
+        } catch (NotAuthenticatedException $e) {
+            $this->assertStringContainsString('carries no body', $e->getMessage());
+            // What a consumer tells this from a refused login by: no OAuth error code.
+            $this->assertNull($e->oauthError());
+        }
     }
 
     /**

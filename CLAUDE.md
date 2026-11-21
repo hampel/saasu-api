@@ -135,7 +135,8 @@ and again on 2026-11-18 with every read the client offers, under two roles.
   offset and is UTC. **An activity's `Due` is a date** — a time sent is dropped.
 - A missing record answers 404 with no body — **except an item, which answers 400** "There was an
   error retrieving the requested Item". An unrouted path answers 404 with an IIS HTML page.
-- Every page carries a `next` link, including the last and one past the end. Email, tag, bank
+- Every page carries a `next` link, including the last and one past the end. A 105-account chart
+  pages as 100 and 5, and the walk stops there (measured 2026-11-21 by a consumer). Email, tag, bank
   account and item-search filters are honoured; a misspelt parameter is silently ignored; the
   last-modified filter honours a time, not only a date.
 - **A contact cannot be found by a custom field.** Measured 2026-09-15 by `contact-lookup-write`:

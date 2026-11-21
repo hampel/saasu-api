@@ -17,6 +17,10 @@ class NotAuthenticatedException extends ApiException
     /**
      * The OAuth error code, when the token endpoint sent one: `invalid_credentials`,
      * `invalid_client` for a refresh token that is not valid, `2fa_code_required`.
+     *
+     * NULL FOR A DATA ENDPOINT'S 401, which is how a consumer tells a refused login (a code) from
+     * a token the file does not accept - a login not on that file, or an expired grant (null).
+     * Consumers rely on that distinction; both arrive as this class.
      */
     public function oauthError(): ?string
     {
