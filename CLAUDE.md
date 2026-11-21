@@ -124,13 +124,21 @@ and again on 2026-11-18 with every read the client offers, under two roles.
   below zero; a non-inventoried one is not. Measured 2026-11-18 by `item-sale-write`.
 - **A file not registered for GST refuses a Tax Invoice** with 400 "Invalid invoice type: Tax
   Invoice"; its sales are `InvoiceType::SaleInvoice`, which Saasu's help pages do not list. Booked
-  live 2026-11-20 by a consumer, not by the harness - the disposable file is registered.
+  live 2026-11-20 by a consumer, not by the harness - the disposable file is registered. The
+  refusal is a bare JSON string and arrives as a `ValidationException`. Read back, the sale is
+  "Sale Invoice" with `TotalTaxAmount` 0 and an item line whose `TaxCode` and `AccountId` are
+  null.
 - Attachments travel as base64 and round-trip; an invoice PDF is `application/pdf` with a
   filename; a foreign-currency invoice fills its exchange rate; a quick payment and an
   email-on-insert both work.
 
 ### Reads
 
+- **Real records match the entities.** Every top-level key of a production invoice, line, payment,
+  contact, item and account is mapped, bar an invoice's write-only instructions
+  (`SendEmailToContact`, `EmailMessage`, `QuickPayment`) and `ForEntityTypeId`. Empty text
+  fields arrive as `""`, which the entities read as null. **An item's `LastUpdatedId` is a GUID**
+  where every other record's is base64 — opaque either way. Read 2026-11-22 by a consumer.
 - Every transaction date is `YYYY-MM-DDT00:00:00` with no offset; every `...Utc` timestamp has no
   offset and is UTC. **An activity's `Due` is a date** — a time sent is dropped.
 - A missing record answers 404 with no body — **except an item, which answers 400** "There was an
@@ -144,10 +152,10 @@ and again on 2026-11-18 with every read the client offers, under two roles.
   The `ContactId` filter matches the whole value, ignoring case — not a prefix, not a substring —
   but **a `ContactId` is not unique**: a second contact with one already in use is accepted. A list
   row carries both custom fields, so matching them locally costs a request per hundred.
-- **The contact name, email and reference filters match the whole value, ignoring case.**
+- **Every contact text filter matches the whole value, ignoring case.**
   "supplier" finds "Supplier"; "Supp" and part of an email find
-  nothing, and a person with no company is not found by company name (whether that filter matches part of
-  a company's name is unmeasured). **Item search is the
+  nothing, and a company name matches whole too — a person with no company is not found by it, since a
+  contact carries only `CompanyId`. **Item search is the
   opposite**: part of the text, ignoring case — "widget" finds `SEED-WIDGET`. A part-paid invoice
   reads `PaymentStatus` U and is returned by the unpaid filter. Measured 2026-11-21 by a consumer
   against the `seed-write` records.
