@@ -297,7 +297,7 @@ assumption the code does. That is what the harness is for.
 `vendor/bin/rig` runs the exercises in `harness/`. They are not tests: they make real calls and
 print what happened for a person to read. Each carries the questions it was written to settle.
 
-Three read and change nothing — `file`, `lists`, `documents`. Eleven write, and are guarded in three
+Three read and change nothing — `file`, `lists`, `documents`. Twelve write, and are guarded in three
 layers:
 
 | exercise | opt-in, lives in `.env` | agent override, never does |
@@ -312,6 +312,7 @@ layers:
 | `subscription-sale-write` | `SAASU_WRITE=1` | `SAASU_AGENT_MAY_WRITE=1` |
 | `item-sale-write` | `SAASU_WRITE=1` | `SAASU_AGENT_MAY_WRITE=1` |
 | `sync-permissions-write` | `SAASU_WRITE=1` | `SAASU_AGENT_MAY_WRITE=1` |
+| `seed-write` | `SAASU_WRITE=1` | `SAASU_AGENT_MAY_WRITE=1` |
 | `sweep` | `SAASU_WRITE=1` | `SAASU_AGENT_MAY_WRITE=1` |
 
 The layers: the rig withholds `.env` under an agent; the exercise defaults to reading; and the
@@ -323,6 +324,11 @@ records or empty it.** It refuses to run unless `SAASU_FILE_ID` equals `SAASU_DI
 real file cannot be seeded. Only `ledger-write` sends email, and only to `SAASU_EMAIL_TO`. Cleanup
 is `harness_sweep()`: every record named `ZZ`, from that run or an earlier one that failed part-way
 — safe only because of that guard.
+
+**`seed-write` is the exception: it leaves its records**, a supplier with three purchases, a
+customer with a paid sale, an item, for read-only consumers to test against. They are named `Seed`,
+so the sweep never touches them, and a second run finds the supplier's `SEED-SUPPLIER` reference
+and creates nothing.
 
 **Every run spends the file's daily quota**, including the read-only ones. Each is capped at 60
 requests by `HARNESS_REQUEST_BUDGET`, `ledger-write` at 300, `currency-write`,
